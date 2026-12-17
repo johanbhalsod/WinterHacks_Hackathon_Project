@@ -1,0 +1,174 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  GiveTogether (Blanket Run) backend - API Gateway + Lambda + DynamoDB
+  (Donations, Requests, Deliveries). Routes match shared/api-contract.md.
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+    Description: API Gateway stage name (used in the base URL path).
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Handler: app.handler
+    Timeout: 15
+    MemorySize: 256
+    Architectures:
+      - x86_64
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # API Gateway (REST) with CORS on every response, including gateway errors
+  # ---------------------------------------------------------------------------
+  GiveTogetherApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub "${AWS::StackName}-api"
+      StageName: !Ref StageName
+      Cors:
+        AllowOrigin: "'*'"
+        AllowHeaders: "'Content-Type'"
+        AllowMethods: "'GET,POST,PATCH,OPTIONS'"
+      GatewayResponses:
+        DEFAULT_4XX:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: "'*'"
+              Access-Control-Allow-Headers: "'Content-Type'"
+              Access-Control-Allow-Methods: "'GET,POST,PATCH,OPTIONS'"
+        DEFAULT_5XX:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: "'*'"
+              Access-Control-Allow-Headers: "'Content-Type'"
+              Access-Control-Allow-Methods: "'GET,POST,PATCH,OPTIONS'"
+
+  # ---------------------------------------------------------------------------
+  # DynamoDB tables
+  # ---------------------------------------------------------------------------
+  DonationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-Donations"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: donationId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: donationId
+          KeyType: HASH
+
+  RequestsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-Requests"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: requestId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: requestId
+          KeyType: HASH
+
+  DeliveriesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-Deliveries"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: deliveryId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: deliveryId
+          KeyType: HASH
+
+  # ---------------------------------------------------------------------------
+  # Lambda function handling all routes
+  # ---------------------------------------------------------------------------
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-api-fn"
+      CodeUri: ../backend
+      Description: GiveTogether API handler (donations, requests, matching, deliveries)
+      Environment:
+        Variables:
+          DONATIONS_TABLE: !Ref DonationsTable
+          REQUESTS_TABLE: !Ref RequestsTable
+          DELIVERIES_TABLE: !Ref DeliveriesTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DonationsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref RequestsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DeliveriesTable
+      Events:
+        DonationsGet:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GiveTogetherApi
+            Path: /donations
+            Method: GET
+        DonationsPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GiveTogetherApi
+            Path: /donations
+            Method: POST
+        RequestsGet:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GiveTogetherApi
+            Path: /requests
+            Method: GET
+        RequestsPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GiveTogetherApi
+            Path: /requests
+            Method: POST
+        MatchPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GiveTogetherApi
+            Path: /match
+            Method: POST
+        DeliveriesGet:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GiveTogetherApi
+            Path: /deliveries
+            Method: GET
+        DeliveryClaimPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GiveTogetherApi
+            Path: /deliveries/{deliveryId}/claim
+            Method: POST
+        DeliveryStatusPatch:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GiveTogetherApi
+            Path: /deliveries/{deliveryId}/status
+            Method: PATCH
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the frontend VITE_API_URL env variable
+    Value: !Sub "https://${GiveTogetherApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}"
+
+  DonationsTableName:
+    Description: Donations DynamoDB table name
+    Value: !Ref DonationsTable
+
+  RequestsTableName:
+    Description: Requests DynamoDB table name
+    Value: !Ref RequestsTable
+
+  DeliveriesTableName:
+    Description: Deliveries DynamoDB table name
+    Value: !Ref DeliveriesTable
