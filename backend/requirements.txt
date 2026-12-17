@@ -1,0 +1,2 @@
+# No third-party runtime dependencies.
+# boto3 and botocore are bundled with the AWS Lambda Python 3.12 runtime.
