@@ -1,0 +1,19 @@
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+
+# JavaScript / Node dependencies
+node_modules/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# AWS / Terraform / Infrastructure cache
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# OpenCode local config/cache
+.opencode/
