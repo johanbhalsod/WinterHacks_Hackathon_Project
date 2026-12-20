@@ -144,3 +144,9 @@ export function markDelivered(deliveryId: string): Promise<UpdateDeliveryStatusR
         body: JSON.stringify({ status: 'Delivered' }),
       })
 }
+
+export async function resetDemoData(): Promise<void> {
+  if (apiMode === 'mock') {
+    await mockBackend.resetMockData()
+  }
+}

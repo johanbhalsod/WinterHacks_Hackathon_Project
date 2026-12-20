@@ -17,9 +17,11 @@ export interface UseGiveTogetherResult {
   requests: ShelterRequest[]
   deliveries: Delivery[]
   initialLoading: boolean
+  refreshing: boolean
   loadError: string | null
   refreshAll: () => Promise<void>
   refreshDeliveries: () => Promise<void>
+  resetDemoData: () => Promise<void>
   addDonation: (input: DonationInput) => Promise<Donation>
   addRequest: (input: ShelterRequestInput) => Promise<ShelterRequest>
   runMatching: () => Promise<MatchResponse>
@@ -32,6 +34,7 @@ export function useGiveTogether(): UseGiveTogetherResult {
   const [requests, setRequests] = useState<ShelterRequest[]>([])
   const [deliveries, setDeliveries] = useState<Delivery[]>([])
   const [initialLoading, setInitialLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -70,6 +73,7 @@ export function useGiveTogether(): UseGiveTogetherResult {
   }, [])
 
   const refreshAll = useCallback(async () => {
+    setRefreshing(true)
     try {
       const [donationsResponse, requestsResponse, deliveriesResponse] = await Promise.all([
         api.getDonations(),
@@ -84,6 +88,30 @@ export function useGiveTogether(): UseGiveTogetherResult {
     } catch (error) {
       setLoadError(getErrorMessage(error, 'Could not refresh data from the API.'))
       throw error
+    } finally {
+      setRefreshing(false)
+    }
+  }, [])
+
+  const resetDemoData = useCallback(async () => {
+    setRefreshing(true)
+    try {
+      await api.resetDemoData()
+      const [donationsResponse, requestsResponse, deliveriesResponse] = await Promise.all([
+        api.getDonations(),
+        api.getRequests(),
+        api.getDeliveries(),
+      ])
+
+      setDonations(donationsResponse.donations)
+      setRequests(requestsResponse.requests)
+      setDeliveries(deliveriesResponse.deliveries)
+      setLoadError(null)
+    } catch (error) {
+      setLoadError(getErrorMessage(error, 'Could not reset demo data.'))
+      throw error
+    } finally {
+      setRefreshing(false)
     }
   }, [])
 
@@ -180,9 +208,11 @@ export function useGiveTogether(): UseGiveTogetherResult {
     requests,
     deliveries,
     initialLoading,
+    refreshing,
     loadError,
     refreshAll,
     refreshDeliveries,
+    resetDemoData,
     addDonation,
     addRequest,
     runMatching,

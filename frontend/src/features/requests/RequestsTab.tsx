@@ -12,6 +12,12 @@ interface RequestsTabProps {
 
 export function RequestsTab({ requests, onCreate }: RequestsTabProps) {
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const shelterSuggestions = [...new Set(requests.map((request) => request.shelterName))].sort(
+    (a, b) => a.localeCompare(b),
+  )
+  const locationSuggestions = [...new Set(requests.map((request) => request.location))].sort(
+    (a, b) => a.localeCompare(b),
+  )
 
   async function handleCreate(input: ShelterRequestInput) {
     const created = await onCreate(input)
@@ -61,7 +67,11 @@ export function RequestsTab({ requests, onCreate }: RequestsTabProps) {
             <h2 id="request-form-heading">Raise a request</h2>
             <p>Tell us what the shelter needs, how many, and how soon.</p>
           </div>
-          <RequestForm onSubmit={handleCreate} />
+          <RequestForm
+            onSubmit={handleCreate}
+            shelterSuggestions={shelterSuggestions}
+            locationSuggestions={locationSuggestions}
+          />
         </section>
       </div>
     </>

@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { useRef, type KeyboardEvent } from 'react'
 import { Icon, type IconName } from './Icons'
 
@@ -88,13 +89,23 @@ export function TabNav({ activeTab, onChange, counts }: TabNavProps) {
               onClick={() => onChange(tab.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
             >
-              <Icon name={tab.icon} size={18} className="tab__icon" />
-              <span className="tab__label">{tab.label}</span>
-              {count ? (
-                <span className="tab__count" aria-label={count.label}>
-                  {count.value}
-                </span>
+              {isActive ? (
+                <motion.span
+                  layoutId="active-tab-pill"
+                  className="tab__active-bg"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  aria-hidden="true"
+                />
               ) : null}
+              <span className="tab__content">
+                <Icon name={tab.icon} size={18} className="tab__icon" />
+                <span className="tab__label">{tab.label}</span>
+                {count ? (
+                  <span className="tab__count" aria-label={count.label}>
+                    {count.value}
+                  </span>
+                ) : null}
+              </span>
             </button>
           )
         })}

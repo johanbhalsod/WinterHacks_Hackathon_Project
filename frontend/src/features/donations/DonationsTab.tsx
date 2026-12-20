@@ -12,6 +12,9 @@ interface DonationsTabProps {
 
 export function DonationsTab({ donations, onCreate }: DonationsTabProps) {
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const locationSuggestions = [...new Set(donations.map((donation) => donation.location))].sort(
+    (a, b) => a.localeCompare(b),
+  )
 
   async function handleCreate(input: DonationInput) {
     const created = await onCreate(input)
@@ -45,7 +48,7 @@ export function DonationsTab({ donations, onCreate }: DonationsTabProps) {
             <h2 id="donation-form-heading">New donation</h2>
             <p>Add what is available and where volunteers can pick it up.</p>
           </div>
-          <DonationForm onSubmit={handleCreate} />
+          <DonationForm onSubmit={handleCreate} locationSuggestions={locationSuggestions} />
         </section>
 
         <section className="panel" aria-labelledby="donation-list-heading">

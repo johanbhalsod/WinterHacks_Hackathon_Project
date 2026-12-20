@@ -405,3 +405,17 @@ export async function updateDeliveryStatus(
     updatedAt: nowIso(),
   }
 }
+
+export async function resetMockData(): Promise<void> {
+  await delay()
+
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      // Ignore storage restrictions; in-memory state is still reset below.
+    }
+  }
+
+  writeState(createSeedState())
+}

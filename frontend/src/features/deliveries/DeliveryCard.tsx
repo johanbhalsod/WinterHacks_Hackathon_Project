@@ -1,7 +1,8 @@
 import { Badge } from '../../components/Badge'
-import { Icon } from '../../components/Icons'
+import { Icon, ITEM_TYPE_ICONS } from '../../components/Icons'
 import {
   formatDateTime,
+  formatRelativeTime,
   itemLabel,
   URGENCY_LABELS,
   urgencyTone,
@@ -12,6 +13,7 @@ interface DeliveryCardProps {
   delivery: Delivery
   busyAction: 'claim' | 'deliver' | null
   actionsDisabled: boolean
+  isMine?: boolean
   onClaim: (deliveryId: string) => void
   onMarkDelivered: (deliveryId: string) => void
 }
@@ -20,11 +22,12 @@ export function DeliveryCard({
   delivery,
   busyAction,
   actionsDisabled,
+  isMine = false,
   onClaim,
   onMarkDelivered,
 }: DeliveryCardProps) {
   return (
-    <article className="delivery-card">
+    <article className={`delivery-card${isMine ? ' delivery-card--mine' : ''}`}>
       <div className="delivery-card__top">
         <Badge tone={urgencyTone(delivery.urgency)}>
           {URGENCY_LABELS[delivery.urgency]} priority
@@ -41,6 +44,12 @@ export function DeliveryCard({
       </div>
 
       <h3 className="delivery-card__title">
+        <span
+          className={`item-icon item-icon--sm item-icon--${delivery.itemType}`}
+          aria-hidden="true"
+        >
+          <Icon name={ITEM_TYPE_ICONS[delivery.itemType]} size={16} />
+        </span>
         {delivery.quantity} {itemLabel(delivery.itemType, delivery.quantity)}
       </h3>
 
@@ -67,17 +76,20 @@ export function DeliveryCard({
       </div>
 
       {delivery.claimedBy ? (
-        <p className="delivery-card__claimed">
-          <Icon name="user" size={15} />
-          <span>
-            Claimed by <strong>{delivery.claimedBy}</strong>
-          </span>
-        </p>
+        <div className="delivery-card__claimed">
+          <p>
+            <Icon name="user" size={15} />
+            <span>
+              Claimed by <strong>{delivery.claimedBy}</strong>
+            </span>
+          </p>
+          {isMine ? <Badge tone="info">Yours</Badge> : null}
+        </div>
       ) : null}
 
-      <p className="delivery-card__time">
+      <p className="delivery-card__time" title={formatDateTime(delivery.createdAt)}>
         <Icon name="clock" size={14} />
-        Created {formatDateTime(delivery.createdAt)}
+        Created {formatRelativeTime(delivery.createdAt)}
       </p>
 
       <div className="delivery-card__actions">

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Alert } from '../../components/Alert'
 import { Icon } from '../../components/Icons'
+import { celebrateDelivery } from '../../lib/celebrate'
 import { getErrorMessage, isApiError } from '../../api/errors'
-import { sortDeliveriesByUrgency } from '../../lib/format'
+import { ITEM_TYPE_LABELS, sortDeliveriesByUrgency } from '../../lib/format'
 import type {
   ClaimDeliveryResponse,
   Delivery,
@@ -66,12 +67,27 @@ function readStoredVolunteerName(): string {
   }
 }
 
+function deliverySearchText(delivery: Delivery): string {
+  return [
+    ITEM_TYPE_LABELS[delivery.itemType],
+    delivery.pickupLocation,
+    delivery.dropoffLocation,
+    delivery.shelterName,
+    delivery.donorName,
+    delivery.claimedBy ?? '',
+  ]
+    .join(' ')
+    .toLowerCase()
+}
+
 export function DeliveriesTab({ deliveries, onClaim, onMarkDelivered }: DeliveriesTabProps) {
   const [volunteerName, setVolunteerName] = useState(readStoredVolunteerName)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [busy, setBusy] = useState<{ deliveryId: string; action: 'claim' | 'deliver' } | null>(
     null,
   )
+  const [search, setSearch] = useState('')
+  const [mineOnly, setMineOnly] = useState(false)
   const nameInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -86,6 +102,26 @@ export function DeliveriesTab({ deliveries, onClaim, onMarkDelivered }: Deliveri
     }
   }, [volunteerName])
 
+  const trimmedVolunteerName = volunteerName.trim()
+  const hasVolunteerName = trimmedVolunteerName.length > 0
+  const effectiveMineOnly = mineOnly && hasVolunteerName
+  const query = search.trim().toLowerCase()
+
+  const visibleDeliveries = useMemo(() => {
+    return deliveries.filter((delivery) => {
+      if (
+        effectiveMineOnly &&
+        (delivery.claimedBy ?? '').toLowerCase() !== trimmedVolunteerName.toLowerCase()
+      ) {
+        return false
+      }
+      if (query.length > 0 && !deliverySearchText(delivery).includes(query)) {
+        return false
+      }
+      return true
+    })
+  }, [deliveries, effectiveMineOnly, query, trimmedVolunteerName])
+
   const grouped = useMemo(() => {
     const groups: Record<DeliveryStatus, Delivery[]> = {
       Pending: [],
@@ -93,7 +129,7 @@ export function DeliveriesTab({ deliveries, onClaim, onMarkDelivered }: Deliveri
       Delivered: [],
     }
 
-    for (const delivery of deliveries) {
+    for (const delivery of visibleDeliveries) {
       groups[delivery.status].push(delivery)
     }
 
@@ -102,10 +138,25 @@ export function DeliveriesTab({ deliveries, onClaim, onMarkDelivered }: Deliveri
       Claimed: sortDeliveriesByUrgency(groups.Claimed),
       Delivered: sortDeliveriesByUrgency(groups.Delivered),
     }
+  }, [visibleDeliveries])
+
+  const totals = useMemo(() => {
+    const next: Record<DeliveryStatus, number> = { Pending: 0, Claimed: 0, Delivered: 0 }
+    for (const delivery of deliveries) {
+      next[delivery.status] += 1
+    }
+    return next
   }, [deliveries])
+
+  const deliveredPercent =
+    deliveries.length === 0 ? 0 : Math.round((totals.Delivered / deliveries.length) * 100)
+  const isFiltering = query.length > 0 || effectiveMineOnly
 
   function handleNameChange(value: string) {
     setVolunteerName(value)
+    if (value.trim().length === 0) {
+      setMineOnly(false)
+    }
     if (feedback?.code === 'VOLUNTEER_NAME_REQUIRED') {
       setFeedback(null)
     }
@@ -163,6 +214,7 @@ export function DeliveriesTab({ deliveries, onClaim, onMarkDelivered }: Deliveri
 
     try {
       await onMarkDelivered(deliveryId)
+      celebrateDelivery()
       setFeedback({
         tone: 'success',
         title: 'Delivery completed',
@@ -238,9 +290,80 @@ export function DeliveriesTab({ deliveries, onClaim, onMarkDelivered }: Deliveri
           </div>
         </div>
         <p className="volunteer-strip__hint">
-          Your name is sent with the claim request. If another volunteer has already claimed the
-          task, the board refreshes and tells you right away.
+          Your name is sent with the claim request and remembered on this device.
+          {hasVolunteerName ? (
+            <span className="saved-note">
+              <Icon name="checkCircle" size={14} /> Saved locally
+            </span>
+          ) : null}
         </p>
+      </div>
+
+      <div className="board-summary panel">
+        <div className="board-summary__stats">
+          <div className="board-stat">
+            <span className="board-stat__dot status-dot--pending" aria-hidden="true" />
+            <span className="board-stat__label">Pending</span>
+            <strong>{totals.Pending}</strong>
+          </div>
+          <div className="board-stat">
+            <span className="board-stat__dot status-dot--claimed" aria-hidden="true" />
+            <span className="board-stat__label">Claimed</span>
+            <strong>{totals.Claimed}</strong>
+          </div>
+          <div className="board-stat">
+            <span className="board-stat__dot status-dot--delivered" aria-hidden="true" />
+            <span className="board-stat__label">Delivered</span>
+            <strong>{totals.Delivered}</strong>
+          </div>
+        </div>
+        <div className="board-summary__progress">
+          <div className="board-summary__progress-head">
+            <span>Delivery progress</span>
+            <strong>{deliveredPercent}%</strong>
+          </div>
+          <div
+            className="progress"
+            role="progressbar"
+            aria-label="Deliveries completed"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={deliveredPercent}
+          >
+            <span
+              className="progress__bar progress__bar--delivered"
+              style={{ width: `${deliveredPercent}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="board-toolbar">
+        <div className="search-box">
+          <Icon name="search" size={16} className="search-box__icon" />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search shelter, donor, or area…"
+            aria-label="Search deliveries"
+          />
+        </div>
+        <button
+          type="button"
+          className={`chip${effectiveMineOnly ? ' chip--active' : ''}`}
+          aria-pressed={effectiveMineOnly}
+          disabled={!hasVolunteerName}
+          title={
+            hasVolunteerName
+              ? 'Show only deliveries claimed under your volunteer name'
+              : 'Enter your volunteer name to filter your deliveries'
+          }
+          onClick={() => setMineOnly((current) => !current)}
+        >
+          <Icon name="user" size={14} />
+          Only my deliveries
+        </button>
       </div>
 
       <div className="delivery-board">
@@ -251,7 +374,9 @@ export function DeliveriesTab({ deliveries, onClaim, onMarkDelivered }: Deliveri
             title={column.title}
             description={column.description}
             count={grouped[column.status].length}
-            emptyMessage={column.emptyMessage}
+            emptyMessage={
+              isFiltering ? 'No deliveries match your filters.' : column.emptyMessage
+            }
           >
             {grouped[column.status].map((delivery) => (
               <DeliveryCard
@@ -259,6 +384,10 @@ export function DeliveriesTab({ deliveries, onClaim, onMarkDelivered }: Deliveri
                 delivery={delivery}
                 busyAction={busy?.deliveryId === delivery.deliveryId ? busy.action : null}
                 actionsDisabled={busy !== null}
+                isMine={
+                  hasVolunteerName &&
+                  delivery.claimedBy?.toLowerCase() === trimmedVolunteerName.toLowerCase()
+                }
                 onClaim={(deliveryId) => {
                   void handleClaim(deliveryId)
                 }}

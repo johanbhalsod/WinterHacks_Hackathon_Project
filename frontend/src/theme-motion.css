@@ -1,0 +1,443 @@
+/* GiveTogether — Adapted Kindred Monochrome + Dot-Matrix & Motion Theme */
+
+:root {
+  --bg: #f7f7f5;
+  --bg-strong: #ecece8;
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-soft: #f2f2ef;
+  --ink: #111111;
+  --ink-soft: #3a3a3a;
+  --muted: #7b7b7b;
+  --mute-heading: #9a9a9a;
+  --line: rgba(17, 17, 17, 0.09);
+  --line-strong: rgba(17, 17, 17, 0.22);
+  --navy-950: #111111;
+  --navy-900: #111111;
+  --navy-800: #262626;
+  --blue-700: #111111;
+  --blue-600: #2b2b2b;
+  --blue-50: #f0f0ec;
+  --amber-600: #b45309;
+  --amber-500: #e58b2a;
+  --amber-50: #fff5e8;
+  --shadow-sm: 0 1px 3px rgba(17, 17, 17, 0.05);
+  --shadow-md: 0 10px 30px rgba(17, 17, 17, 0.06), 0 1px 4px rgba(17, 17, 17, 0.03);
+  --shadow-lg: 0 22px 52px rgba(17, 17, 17, 0.12), 0 4px 14px rgba(17, 17, 17, 0.05);
+  --radius-lg: 22px;
+  --transition: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Top scroll progress ribbon with Kindred spectrum accent */
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  height: 3px;
+  transform-origin: 0% 50%;
+  background: linear-gradient(
+    90deg,
+    #ffcf5a 0%,
+    #7dffa8 24%,
+    #5ad7ff 48%,
+    #9b7bff 72%,
+    #ff6fd8 100%
+  );
+  pointer-events: none;
+}
+
+/* Kindred-inspired calm monochrome hero with dot-matrix canvas */
+
+.site-header {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 0 84px;
+  color: var(--ink);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header::before,
+.site-header::after {
+  display: none;
+}
+
+.kindred-dots-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.kindred-dots {
+  width: 100%;
+  height: 100%;
+}
+
+.kindred-dots canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.site-header__inner {
+  position: relative;
+  z-index: 3;
+}
+
+.brand__mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: #fff;
+  background: var(--ink);
+  box-shadow: 0 6px 16px rgba(17, 17, 17, 0.16);
+}
+
+.brand__name {
+  color: var(--ink);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.brand__tagline {
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+
+.header-btn {
+  border: 1px solid var(--line-strong);
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.header-btn:not(:disabled):hover {
+  color: var(--ink);
+  background: #fff;
+  border-color: var(--ink);
+}
+
+.mode-pill {
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.88);
+}
+
+/* Kindred centered hero copy & rainbow-underglow CTA */
+
+.kindred-hero {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 720px;
+  margin: clamp(36px, 6vw, 68px) auto 0;
+  padding: 0 16px;
+}
+
+.kindred-hero__title {
+  margin: 0;
+  font-family:
+    'Plus Jakarta Sans Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: clamp(2.4rem, 4.6vw, 4.1rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.kindred-hero__title-muted {
+  display: block;
+  color: var(--mute-heading);
+}
+
+.kindred-hero__sub {
+  margin: 18px auto 0;
+  max-width: 390px;
+  color: var(--muted);
+  font-size: clamp(0.88rem, 1.08vw, 0.98rem);
+  font-weight: 400;
+  line-height: 1.48;
+}
+
+.kindred-cta-wrap {
+  position: relative;
+  display: inline-block;
+  margin-top: clamp(26px, 3.2vw, 40px);
+}
+
+.kindred-cta-wrap::before {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -7px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #ffcf5a,
+    #7dffa8,
+    #5ad7ff,
+    #9b7bff,
+    #ff6fd8,
+    #ffb36b
+  );
+  filter: blur(10px);
+  opacity: 0.85;
+  transition:
+    opacity 0.3s ease,
+    filter 0.3s ease,
+    bottom 0.3s ease;
+  pointer-events: none;
+}
+
+.kindred-cta-wrap:hover::before {
+  opacity: 1;
+  filter: blur(13px);
+  bottom: -9px;
+}
+
+.kindred-cta {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kindred-cta:hover {
+  transform: translateY(-1px);
+  color: #fff;
+}
+
+.kindred-logos {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px clamp(24px, 4.4vw, 56px);
+  margin: clamp(36px, 5.2vw, 60px) auto 0;
+  padding: 0 16px;
+}
+
+.kindred-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: #8d8d8d;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.kindred-metric__value {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sticky frosted-glass tabs with ink-black shared-element pill */
+
+.tabs-sticky-wrap {
+  position: sticky;
+  top: 10px;
+  z-index: 30;
+}
+
+.tabs-shell {
+  position: relative;
+  border: 1px solid rgba(17, 17, 17, 0.09);
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.tab {
+  position: relative;
+  overflow: hidden;
+  transition: color var(--transition);
+}
+
+.tab:hover {
+  background: transparent;
+}
+
+.tab--active {
+  background: transparent;
+  box-shadow: none;
+}
+
+.tab--active:hover {
+  background: transparent;
+}
+
+.tab__active-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 14px;
+  background: var(--ink);
+  box-shadow: 0 8px 20px rgba(17, 17, 17, 0.22);
+}
+
+.tab__content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  width: 100%;
+}
+
+/* Clean monochrome-inspired workspace panels & cards */
+
+.page-heading h1 {
+  color: var(--ink);
+  font-family:
+    'Plus Jakarta Sans Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.eyebrow {
+  color: var(--muted);
+}
+
+.panel {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    box-shadow var(--transition),
+    border-color var(--transition);
+}
+
+.panel:hover {
+  border-color: var(--line-strong);
+}
+
+.item-card,
+.request-card,
+.delivery-card,
+.stat-card,
+.stage-card {
+  border-color: var(--line);
+  transition:
+    transform var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.item-card:hover,
+.request-card:hover,
+.delivery-card:hover,
+.stat-card:hover,
+.stage-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 14px 30px rgba(17, 17, 17, 0.08);
+}
+
+.request-card--critical {
+  border-left: 4px solid var(--red-600);
+}
+
+/* Tactile black pill / primary buttons */
+
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn--primary {
+  color: #fff;
+  background: var(--ink);
+  box-shadow: 0 8px 18px rgba(17, 17, 17, 0.18);
+}
+
+.btn--primary:not(:disabled):hover {
+  background: #242424;
+  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.24);
+}
+
+/* Floating back-to-top button */
+
+.scroll-top-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(17, 17, 17, 0.92);
+  box-shadow: 0 12px 28px rgba(17, 17, 17, 0.24);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scroll-top-btn:hover {
+  background: #000;
+}
+
+@media (max-width: 860px) {
+  .tab__content {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .site-header {
+    padding: 20px 0 64px;
+  }
+
+  .kindred-hero {
+    margin-top: 28px;
+  }
+
+  .scroll-top-btn {
+    right: 14px;
+    bottom: 14px;
+    padding: 9px 13px;
+  }
+}
